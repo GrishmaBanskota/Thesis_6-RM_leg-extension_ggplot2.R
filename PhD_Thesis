@@ -1,0 +1,133 @@
+library(ggplot2)
+
+leg_extension <- data.frame(
+  Group = rep(c("CON", "HWI"), each = 3),
+  Time = rep(c(0, 4, 8), times = 2),
+  EMM = c(
+    58.4, 95.0, 88.7,
+    46.0, 73.9, 80.0
+  ),
+  Lower = c(
+    41.7, 75.2, 71.9,
+    29.2, 56.6, 62.5
+  ),
+  Upper = c(
+    75.2, 111.8, 105.4,
+    63.9, 91.3, 97.4
+  )
+)
+
+leg_extension$Group <- factor(leg_extension$Group, 
+                          levels = c("CON", "HWI"))
+
+pd <- position_dodge(width = 0.4)
+
+plotA <- ggplot(leg_extension, 
+                aes(x = Time, 
+                    y = EMM, 
+                    group = Group,
+                    color = Group,
+                    shape = Group)) +
+  
+  # Error bars
+  geom_errorbar(aes(ymin = Lower,
+                    ymax = Upper),
+                width = 0.2,
+                linewidth = 0.7,
+                position = pd) +
+  
+  # Lines
+  geom_line(linewidth = 1,
+            position = pd) +
+  
+  # Points
+  geom_point(size = 3,
+             position = pd) +
+  
+  # Colors
+  scale_color_manual(values = c("CON" = "blue",
+                                "HWI" = "red")) +
+  
+  # Shapes
+  scale_shape_manual(values = c("CON" = 16,
+                                "HWI" = 17)) +
+  
+  # X axis
+  scale_x_continuous(breaks = c(0, 4, 8),
+                     labels = c("Baseline",
+                                "Week 4",
+                                "Week 8")) +
+  
+  # Y axis
+  scale_y_continuous(limits = c(20, 125),
+                     breaks = seq(20, 120, by = 20)) +
+  
+  
+  
+  # ================================================
+# ASTERISKS NEXT TO POINTS
+# ================================================
+# CON Week 4 asterisk (right of center, above upper error bar ~111.8)
+annotate("text",
+         x = 4.1, y = 114,
+         label = "*",
+         size = 6,
+         color = "black",
+         fontface = "bold") +
+  
+  # HWI Week 4 asterisk (right of center, above upper error bar ~91.3)
+  annotate("text",
+           x = 4.3, y = 91,
+           label = "*",
+           size = 6,
+           color = "black",
+           fontface = "bold") +
+  
+  # CON Week 8 asterisk (right of center, above upper error bar ~105.4)
+  annotate("text",
+           x = 8.1, y = 108,
+           label = "*",
+           size = 6,
+           color = "black",
+           fontface = "bold") +
+  
+  # HWI Week 8 asterisk (right of center, above upper error bar ~97.4)
+  annotate("text",
+           x = 8.3, y = 97,
+           label = "*",
+           size = 6,
+           color = "black",
+           fontface = "bold") +
+
+  # Labels
+  labs(title = "B",
+       x = "Time (weeks)",
+       y = " 6-RM Leg Extension Load (kg)") +
+  
+  # Theme - all in ONE block
+  theme_classic() +
+  theme(
+    axis.title = element_text(size = 12, face = "bold"),
+    axis.text = element_text(size = 11),
+    legend.title = element_blank(),
+    legend.text = element_text(size = 11),
+    legend.key.size = unit(0.5, "cm"),
+    plot.title = element_text(size = 12, face = "bold"),
+    panel.grid.major = element_blank(),
+    panel.grid.minor = element_blank(),
+    legend.position = "inside",
+    legend.position.inside = c(0.15, 0.85),
+    legend.background = element_rect(fill = "white",
+                                     color = NA,
+                                     linewidth = 0.5),
+    legend.margin = margin(4, 6, 4, 6)
+  )
+
+
+print(plotA)
+
+ggsave("LegExtension_final.png",
+       plotA,
+       width = 8,
+       height = 6,
+       dpi = 300)
